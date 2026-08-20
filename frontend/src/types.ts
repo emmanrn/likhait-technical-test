@@ -4,7 +4,8 @@
 
 export interface Expense {
   id: number;
-  amount: number;
+  // changed to string to convert backend to number
+  amount: string;
   description: string;
   category: string;
   date: string;

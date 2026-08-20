@@ -74,17 +74,6 @@ export function CalendarExpenseTable({
     }
   };
 
-  const handleAddCategory = async (data: CategoryFormData) => {
-    try {
-      await createCategory(data);
-      setIsModalOpen(false);
-      fetchCategories();
-    } catch (error) {
-      console.error("Error creating expense:", error);
-      throw error;
-    }
-  };
-
   const tableStyle: React.CSSProperties = {
     width: "100%",
     borderCollapse: "collapse",
@@ -163,7 +152,9 @@ export function CalendarExpenseTable({
                 </span>
               </td>
               <td style={{ ...tdStyle, textAlign: "left", fontWeight: 600 }}>
-                {formatCurrency(expense.amount)}
+                {/* since now amount is a string because the backend expects a string,  */}
+                {/* we just convert everytime amount is used to Number */}
+                {formatCurrency(Number(expense.amount))}
               </td>
               <td style={{ ...tdStyle, textAlign: "center" }}>
                 <div style={actionButtonsStyle}>
