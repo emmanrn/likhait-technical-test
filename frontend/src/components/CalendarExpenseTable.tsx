@@ -3,13 +3,18 @@
  */
 
 import React, { useState } from "react";
-import { Expense, ExpenseFormData } from "../types";
+import { CategoryFormData, Expense, ExpenseFormData } from "../types";
 import { formatCurrency, formatDate } from "../utils/expenseUtils";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
-import { deleteExpense, updateExpense } from "../services/api";
+import {
+  createCategory,
+  deleteExpense,
+  fetchCategories,
+  updateExpense,
+} from "../services/api";
 
 interface CalendarExpenseTableProps {
   expenses: Expense[];
@@ -147,7 +152,9 @@ export function CalendarExpenseTable({
                 </span>
               </td>
               <td style={{ ...tdStyle, textAlign: "left", fontWeight: 600 }}>
-                {formatCurrency(expense.amount)}
+                {/* since now amount is a string because the backend expects a string,  */}
+                {/* we just convert everytime amount is used to Number */}
+                {formatCurrency(Number(expense.amount))}
               </td>
               <td style={{ ...tdStyle, textAlign: "center" }}>
                 <div style={actionButtonsStyle}>
