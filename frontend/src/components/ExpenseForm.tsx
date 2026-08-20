@@ -2,11 +2,13 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
-import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
-import { TextField, SelectBox, Button } from "../vibes";
+import React, { useState } from "react";
+import { CategoryFormData, ExpenseFormData } from "../types";
+import { useCategories } from "../hooks/useCategories";
+import { TextField, SelectBox, Button, Modal } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { CategoryForm } from "./CategoryForm";
+import { createCategory, fetchCategories } from "../services/api";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -27,6 +29,8 @@ export function ExpenseForm({
       onSubmit,
     });
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const formStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
@@ -39,10 +43,37 @@ export function ExpenseForm({
     marginTop: "0.5rem",
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
-  }));
+  const {
+    categories,
+    loading: categoriesLoading,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useCategories();
+
+  const categoryOptions = [...categories]
+    // sort the categories here in ui since its just ui logic
+    // the reason because we want the "Other" to always be in the last element of the list
+    .sort((a, b) => {
+      if (a.name === "Other") return 1; // a should be placed AFTER b
+      if (b.name === "Other") return -1; // a should be placed BEFORE b
+      return 0; // just keep the original order of the list
+    })
+    .map((category) => ({
+      value: category.name,
+      label: category.name,
+    }));
+
+  // new handle function to handle adding new categories
+  const handleAddCategory = async (data: CategoryFormData) => {
+    try {
+      await createCategory(data);
+      setIsModalOpen(false);
+      fetchCategories();
+    } catch (error) {
+      console.error("Error creating expense:", error);
+      throw error;
+    }
+  };
 
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
@@ -69,6 +100,29 @@ export function ExpenseForm({
         required
       />
 
+      {/* added the add category button here its basically the same thing as the expense form*/}
+      <Button
+        type="button"
+        variant="primary"
+        size="small"
+        fullWidth={false}
+        onClick={() => setIsModalOpen(true)}
+      >
+        Add New Category
+      </Button>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Add New Category"
+      >
+        <CategoryForm
+          onSubmit={async (data) => {
+            await handleAddCategory(data);
+            await refetchCategories();
+          }}
+          onCancel={() => setIsModalOpen(false)}
+        />
+      </Modal>
       <SelectBox
         label="Category"
         options={categoryOptions}
