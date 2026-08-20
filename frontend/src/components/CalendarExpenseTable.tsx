@@ -3,13 +3,18 @@
  */
 
 import React, { useState } from "react";
-import { Expense, ExpenseFormData } from "../types";
+import { CategoryFormData, Expense, ExpenseFormData } from "../types";
 import { formatCurrency, formatDate } from "../utils/expenseUtils";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
-import { deleteExpense, updateExpense } from "../services/api";
+import {
+  createCategory,
+  deleteExpense,
+  fetchCategories,
+  updateExpense,
+} from "../services/api";
 
 interface CalendarExpenseTableProps {
   expenses: Expense[];
@@ -65,6 +70,17 @@ export function CalendarExpenseTable({
       onExpenseUpdated();
     } catch (error) {
       console.error("Failed to update expense:", error);
+      throw error;
+    }
+  };
+
+  const handleAddCategory = async (data: CategoryFormData) => {
+    try {
+      await createCategory(data);
+      setIsModalOpen(false);
+      fetchCategories();
+    } catch (error) {
+      console.error("Error creating expense:", error);
       throw error;
     }
   };
