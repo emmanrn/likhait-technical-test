@@ -1,6 +1,6 @@
 class Api::CategoriesController < ApplicationController
   def index
-    categories = Category.order(:id)
+    categories = Category.order(:name)
     render json: categories
   end
 
